@@ -9,7 +9,7 @@ public class Jugador extends Participante {
     }
 
     @Override
-    public Decision decidir(int puntajeDealer) {
+    public Decision decidir(int puntajeDealer) {    // TODO: PASAR A LA VISTA
         System.out.println("Su mano es: " + mano.getTotal());
         System.out.println(("Puntos del dealer: " + puntajeDealer));
 
