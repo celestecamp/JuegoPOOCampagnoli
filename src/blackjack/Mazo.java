@@ -39,6 +39,6 @@ public class Mazo {
             throw new IllegalStateException("Mazo vacio");
         }
 
-        return cartas.remove(cartas.size() - 1); // Saca la de arriba de todo
+        return cartas.remove(cartas.size() - 1); // Saca la de arriba
     }
 }
