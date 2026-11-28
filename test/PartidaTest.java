@@ -6,8 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class PartidaTest {
     @Test
     public void testAgregarJugadorSePasaDelMaximo() {
-        Mazo mazo = new Mazo(1);
-        Partida p = new Partida(mazo);
+        Partida p = new Partida(1);
         p.agregarJugador(new Jugador("Pedro"));
         p.agregarJugador(new Jugador("Juan"));
         p.agregarJugador(new Jugador("Luis"));
@@ -23,8 +22,7 @@ public class PartidaTest {
 
     @Test
     public void testIniciarMenosDe4Jugadores() {
-        Mazo mazo = new Mazo(1);
-        Partida p = new Partida(mazo);
+        Partida p = new Partida(1);
         p.agregarJugador(new Jugador("Pedro"));
         p.agregarJugador(new Jugador("Juan"));
         p.agregarJugador(new Jugador("Luis"));

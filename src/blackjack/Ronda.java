@@ -17,17 +17,7 @@ public class Ronda {
         estado = Estado.REPARTIENDO;
     }
 
-    public void repartoInicial() {
-        for (Jugador j : jugadores) {   // 2 para cada uno
-            j.recibirCarta(mazo.repartir());
-            j.recibirCarta(mazo.repartir());
-        }
-
-        // 1 para el dealer
-        dealer.recibirCarta(mazo.repartir());
-    }
-
-    // LOGICA DE RONDA
+    // --------------------------------- logica de ronda
     public void jugar() {
         repartoInicial();
 
@@ -48,7 +38,7 @@ public class Ronda {
         estado = Estado.FINALIZADA;
     }
 
-    // GETTERS
+    // --------------------------------- getters
     public int getPuntajeDealer() {
         return dealer.getMano().getTotal();
     }
@@ -61,7 +51,17 @@ public class Ronda {
         return estado;
     }
 
-    // warning: privados, internos
+    // --------------------------------- warning: privados, internos
+    private void repartoInicial() {
+        for (Jugador j : jugadores) {   // 2 para cada uno
+            j.recibirCarta(mazo.repartir());
+            j.recibirCarta(mazo.repartir());
+        }
+
+        // 1 para el dealer
+        dealer.recibirCarta(mazo.repartir());
+    }
+
     private void jugarTurno(Participante p) {
         while (!p.getMano().sePasoDe21() && p.decidir(getPuntajeDealer()) == Decision.PEDIR) {
             p.recibirCarta(mazo.repartir());
