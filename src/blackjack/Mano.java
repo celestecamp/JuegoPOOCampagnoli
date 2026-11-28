@@ -42,4 +42,13 @@ public class Mano {
     public boolean tieneBlackjack() {
         return (cartasEnMano.size() == 2) && (getTotal() == 21);
     }
+
+    public boolean leGanaA(Mano otra) { // para comparar con el dealer desp
+        if (sePasoDe21()) return false;
+        if (otra.sePasoDe21()) return true;
+
+        if (tieneBlackjack() != otra.tieneBlackjack()) return tieneBlackjack();
+
+        return getTotal() > otra.getTotal();
+    }
 }

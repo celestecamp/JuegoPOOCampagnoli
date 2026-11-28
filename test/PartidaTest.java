@@ -18,9 +18,7 @@ public class PartidaTest {
 
         try {
             p.agregarJugador(new Jugador("Gaston"));
-        } catch (IllegalStateException _) {
-
-        }
+        } catch (IllegalStateException _) {}
     }
 
     @Test
@@ -33,8 +31,6 @@ public class PartidaTest {
 
         try {
             p.iniciar();
-        } catch (IllegalStateException e) {
-
-        }
+        } catch (IllegalStateException e) {}
     }
 }
