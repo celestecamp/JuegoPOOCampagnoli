@@ -1,20 +1,20 @@
 import blackjack.model.Mazo;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class MazoTest {
     @Test
-    public void testRepartir() {
+    public void testRepartirYAcabarMazo() {
         Mazo mazo = new Mazo(1);
         int totalCartas = mazo.cartasRestantes();
 
         for (int i = 0; i < totalCartas; i++) {
             mazo.repartir();
         }
-
         assertEquals(0, mazo.cartasRestantes());
-        assertThrows(IllegalStateException.class, () -> mazo.repartir());
+
+        mazo.repartir();
+        assertEquals(51, mazo.cartasRestantes());
     }
 
     @Test

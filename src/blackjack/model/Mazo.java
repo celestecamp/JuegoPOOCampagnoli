@@ -35,8 +35,9 @@ public class Mazo {
     }
 
     public Carta repartir() {
-        if (cartas.isEmpty()) { // Si se acabo el mazo al intentar repartir
-            throw new IllegalStateException("Mazo vacio");
+        if (cartas.isEmpty()) { // Si se acabo el mazo mientras se reparte, arranca uno nuevo
+            armar();
+            barajar();
         }
 
         return cartas.remove(cartas.size() - 1); // Saca la de arriba
