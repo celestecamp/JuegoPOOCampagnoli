@@ -1,4 +1,7 @@
-import blackjack.*;
+import blackjack.model.Carta;
+import blackjack.model.Mano;
+import blackjack.model.Palo;
+import blackjack.model.Valor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

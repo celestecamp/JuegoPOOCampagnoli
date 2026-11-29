@@ -1,46 +1,53 @@
-package blackjack;
+package blackjack.model;
 
 import java.util.*;
 
 public class Partida {
     private final Map<Jugador, Integer> jugadoresYPuntajes = new LinkedHashMap<>();  // para guardar puntaje total de c/ jugador
+    private List<Jugador> ganadores = new ArrayList<>();
+    private Ronda rondaActual;
     private final int cantMazos;
     private static final int maxJugadores = 7;
     private static final int minJugadores = 4;
-    private List<Jugador> ganadores = new ArrayList<>();
+    private final int rondasMax;   //0: sin limite; partida infinita (a menos que quede sin suficientes jugadores)
+    private int rondasJugadas = 0;
 
-    public Partida (int cantMazos) {
-        this.cantMazos = cantMazos;
+    public Partida(int cantMazos) { // constructor para RONDAS INFINITAS
+        this(cantMazos, 0);
     }
 
-    public void agregarJugador(Jugador jugador) {
-        if (jugadoresYPuntajes.size() >= maxJugadores) {    // validacion para que no meta mas del maximo
-            throw new IllegalStateException("Maximo de jugadores alcanzado");
+    public Partida(int cantMazos, int rondasMax) {  // constructor para N RONDAS
+        this.cantMazos = cantMazos;
+        this.rondasMax = rondasMax;
+    }
+
+    public boolean agregarJugador(Jugador jugador) {
+        boolean agregado = false;
+
+        if (jugadoresYPuntajes.size() < maxJugadores) {
+            jugadoresYPuntajes.put(jugador, 0);
+            agregado = true;
         }
 
-        jugadoresYPuntajes.put(jugador, 0);
+        return agregado;
     }
 
-    public void sacarJugador(Jugador jugador) { // para cuando uno quiere irse
-        jugadoresYPuntajes.remove(jugador);
+    public boolean sacarJugador(Jugador jugador) { // para cuando uno quiere irse. booleano para saber si fue exitoso
+        return jugadoresYPuntajes.remove(jugador) != null;
     }
 
-    public boolean tieneMinJugadores() {
-        return jugadoresYPuntajes.size() >= minJugadores;
-    }
+    public boolean iniciar() {
+        if (!tieneMinJugadores()) {
+            return false;
+        }
 
-    public void iniciar() {
         while (tieneMinJugadores()) {
-            if (!tieneMinJugadores()) {
-                throw new IllegalStateException("No hay jugadores suficientes en partida.");
-            }
-
             List<Jugador> listaJugadores = new ArrayList<>(jugadoresYPuntajes.keySet());
-            Ronda ronda = new Ronda(listaJugadores, cantMazos);
+            rondaActual = new Ronda(listaJugadores, cantMazos);
 
-            ronda.jugar();
+            rondaActual.iniciar();
 
-            Map<Jugador, Resultado> resultados = ronda.getResultados();
+            Map<Jugador, Resultado> resultados = rondaActual.getResultados();
 
             for (Jugador j : listaJugadores) {
                 int nuevoPuntaje = jugadoresYPuntajes.get(j) + resultados.get(j).getPuntos();
@@ -50,7 +57,15 @@ public class Partida {
         }
 
         // finaliza partida una vez que se van tantos jugadores que se llega a menos del minimo necesario
+        rondasJugadas++;
         ganadores = ganadoresDePartida();
+        return true;
+    }
+
+    public boolean partidaEstaTerminada() {
+        boolean sinJugadores = !tieneMinJugadores();
+        boolean limiteAlcanzado = rondasMax > 0 && rondasJugadas >= rondasMax;
+        return sinJugadores || limiteAlcanzado;
     }
 
     public List<Jugador> ganadoresDePartida() {
@@ -72,8 +87,16 @@ public class Partida {
         return ganadores;
     }
 
+    public boolean tieneMinJugadores() {
+        return jugadoresYPuntajes.size() >= minJugadores;
+    }
+
     public Map<Jugador, Integer> getPuntajes() {
         Map<Jugador, Integer> puntajes = new LinkedHashMap<>(jugadoresYPuntajes);    // retorno una copia para no pasar directamente el map real
         return puntajes;
+    }
+
+    public Jugador getJugadorActual() {
+        return rondaActual.getJugadorActual();
     }
 }

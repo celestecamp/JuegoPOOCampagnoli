@@ -1,4 +1,4 @@
-package blackjack;
+package blackjack.model;
 
 public abstract class Participante {
     private final Mano mano = new Mano();
@@ -8,7 +8,8 @@ public abstract class Participante {
         this.nombre = nombre;
     }
 
-    public abstract Decision decidir (int puntajeDealer);
+    //public abstract Decision decidir (int puntajeDealer);
+    public abstract boolean puedePedir();
 
     public Mano getMano() {
         return mano;

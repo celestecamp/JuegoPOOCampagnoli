@@ -1,4 +1,4 @@
-package blackjack;
+package blackjack.model;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +33,10 @@ public class Mano {
         }
 
         return puntuacion;
+    }
+
+    public List<Carta> getCartas() {
+        return new ArrayList<>(cartasEnMano);
     }
 
     public boolean sePasoDe21() {
