@@ -23,11 +23,13 @@ public class VistaConsola implements IVista {
                 1. Nueva Partida
                 2. Reglas
                 3. Salir""");
-        System.out.println("Seleccione una opcion: ");
+        System.out.print("Seleccione una opcion: ");
     }
 
     public int obtenerOpcion() {
-        return sc.nextInt();
+        int opcion = sc.nextInt();
+        sc.nextLine();  // p/evitar que tome el enter la prox
+        return opcion;
     }
 
     public void mostrarMensaje(String mensaje) {
@@ -48,7 +50,7 @@ public class VistaConsola implements IVista {
     }
     public String ingresarModalidad() {
         while (true) {
-            System.out.println("Modalidad: ");
+            System.out.print("Modalidad: ");
             String eleccion = obtenerOpcionesString();
 
             if (eleccion.equals("i") || eleccion.equals("t")) {
@@ -95,7 +97,7 @@ public class VistaConsola implements IVista {
 
     public void mostrarConfigCompletada(String modalidad, int jugadores, int mazos) {
         System.out.println();
-        System.out.println("Creando una juego " + modalidad + " con " + jugadores + " jugadores y " + mazos + " mazos...");
+        System.out.println("Creando una partida " + modalidad + " con " + jugadores + " jugadores y " + mazos + " mazos...");
         obtenerEnter();
     }
 
@@ -151,7 +153,7 @@ public class VistaConsola implements IVista {
 
     public boolean preguntarSacarJugador() {
         while (true) {
-            System.out.println("Desea salir al finalizar la ronda? (s/n): ");
+            System.out.print("Desea salir al finalizar la ronda? (s/n): ");
             String opcion = obtenerOpcionesString();
 
             if (opcion.equals("s")) return true;
@@ -198,6 +200,7 @@ public class VistaConsola implements IVista {
             System.out.print(texto);
             try {
                 int n = sc.nextInt();
+                sc.nextLine();
                 if (n >= min) {
                     return n;
                 }
@@ -211,6 +214,7 @@ public class VistaConsola implements IVista {
             System.out.print(texto);
             try {
                 int n = sc.nextInt();
+                sc.nextLine();
                 if (n >= min && n <= max) {
                     return n;
                 }

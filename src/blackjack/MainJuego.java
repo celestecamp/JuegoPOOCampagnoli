@@ -15,6 +15,6 @@ public class MainJuego {
         // Crear la vista y vincularla con el controlador
         IVista vista = new VistaConsola(controlador);
 
-        vista.mostrarMenu();
+        controlador.iniciar();
     }
 }
