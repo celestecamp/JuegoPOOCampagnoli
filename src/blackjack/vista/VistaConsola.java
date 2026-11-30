@@ -2,6 +2,8 @@ package blackjack.vista;
 import blackjack.controlador.ControladorConsola;
 import blackjack.enums.Decision;
 import blackjack.enums.Resultado;
+
+import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -27,9 +29,16 @@ public class VistaConsola implements IVista {
     }
 
     public int obtenerOpcion() {
-        int opcion = sc.nextInt();
-        sc.nextLine();  // p/evitar que tome el enter la prox
-        return opcion;
+        while (true) {
+            if (sc.hasNextInt()) {
+                int opcion = sc.nextInt();
+                sc.nextLine();
+                return opcion;
+            } else {
+                sc.nextLine();
+                System.out.print("Error! Ingresa un numero valido: ");
+            }
+        }
     }
 
     public void mostrarMensaje(String mensaje) {
@@ -241,8 +250,10 @@ public class VistaConsola implements IVista {
                 if (n >= min) {
                     return n;
                 }
-            } catch (NumberFormatException e) {
                 System.out.println("Invalido! El valor debe ser minimo " + min + ".");
+            } catch (InputMismatchException e) {
+                sc.nextLine();
+                System.out.println("Invalido! Debe ingresar un numero.");
             }
         }
     }
@@ -255,8 +266,9 @@ public class VistaConsola implements IVista {
                 if (n >= min && n <= max) {
                     return n;
                 }
-            } catch (NumberFormatException e) {
-                System.out.println("Invalido! El valor debe ser entre " + min + "y " + max +".");
+            } catch (InputMismatchException e) {
+                sc.nextLine();
+                System.out.println("Invalido! El valor debe ser entre " + min + " y " + max +".");
             }
         }
     }
