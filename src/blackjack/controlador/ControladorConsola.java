@@ -102,14 +102,29 @@ public class ControladorConsola implements IObservador {
 
             if (d == Decision.PEDIR) {
                 turnoContinua = modelo.pedirCarta();
+                vista.limpiarPantallaConLineasEnBlanco();
+                vista.mostrarManoParticipante(
+                        "Dealer",
+                        pasarCartasAString(modelo.getCartasParticipante(modelo.getDealer())),
+                        modelo.getTotalActual(modelo.getDealer())
+                );
+                vista.mostrarManoParticipante(
+                        j.getNombre(),
+                        pasarCartasAString(modelo.getCartasParticipante(j)),
+                        modelo.getTotalActual(j)
+                );
             } else {
                 vista.mostrarSePlantaParticipante(j.getNombre(), modelo.getTotalActual(j));
                 modelo.plantarse();
             }
 
-            if (!turnoContinua && vista.preguntarSacarJugador()) {
-                modelo.agregarJugadorPendienteEliminar(j);
-                vista.mostrarMensaje("Saldras al finalizar la ronda.");
+            if (!turnoContinua) {
+                if (vista.preguntarSacarJugador()) {
+                    modelo.agregarJugadorPendienteEliminar(j);
+                    vista.mostrarMensaje("Saldras al finalizar la ronda.");
+                }
+
+                modelo.confirmarFinTurno();
             }
         }
     }
@@ -182,12 +197,6 @@ public class ControladorConsola implements IObservador {
                         pasarCartasAString(modelo.getCartasParticipante(actual)),
                         modelo.getTotalActual(actual)
                 );
-                break;
-
-            case CARTA_REPARTIDA:
-                Jugador j = modelo.getJugadorActual();
-                vista.limpiarPantallaConLineasEnBlanco();
-                vista.mostrarManoParticipante(j.getNombre(), pasarCartasAString(modelo.getCartasParticipante(j)), modelo.getTotalActual(j));
                 break;
 
             case RONDA_FINALIZADA:

@@ -37,7 +37,36 @@ public class VistaConsola implements IVista {
     }
 
     public void mostrarReglas() {
-        System.out.println(" ");//TODO
+        System.out.println("""
+                << BIENVENIDO/A AL JUEGO BLACKJACK! >>
+                -Se utilizan 1 o varias barajas ingles de 52 cartas, sin comodines, cuyos valores son:
+                Numericas: suman su valor.
+                Figuras: suman 10.
+                As: suma 11 mientras el total no pase de 21, en cuyo caso suma 1.
+                -Jugadores: 4-7
+                -Cartas iniciales por mano: 2
+                -Modalidad de partida: se puede elegir una partida con cantidad de turnos predefinida, o "infinita" (terminara cuando ya no hayan jugadores suficientes para cumplir el minimo).
+                
+                -OBJETIVO DEL JUEGO: conseguir mayor puntaje que el DEALER, sin pasarse de 21 puntos.
+                -BLACKJACK: conseguir 21 puntos con solo dos cartas (As + 10)
+                
+                -DESARROLLO DEL JUEGO
+                Se reparten dos cartas al jugador. Si esas cartas son un As y una de valor 10, consigue Blackjack automatico y su turno se salteara.
+                El DEALER comienza con una carta. El jugador toma decisiones en funcion a esa carta:
+                PLANTARSE termina su turno, quedandose con el ultimo puntaje que consiguio.
+                PEDIR CARTA agrega una nueva carta a su mano, pero si esta carta hace que su total se pase de 21 puntos, el jugador automaticamente PIERDE.
+                Al finalizar su turno, cada jugador tiene la opcion de salir del juego. Esto se hara efectivo una vez terminada la ronda, y la siguiente se comenzara sin ese jugador (a menos que hayan quedado menos jugadores que el minimo permitido, en cuyo caso la partida TERMINARA).
+                3. Una vez que todos los jugadores hayan finalizado sus turnos, el DEALER comenzara el suyo luego de pedir una segunda carta. Seguira sacando cartas hasta llegar a un minimo de 17 puntos, momento en el cual se plantara. Si se ha pasado de 21, ganaran todos los jugadores que no se hayan pasado.
+                4. Se compara el puntaje final entre el dealer y el jugador.
+                Quien acumule mayor puntaje al final de la partida sera quien GANE EL JUEGO! (En caso de empate, pueden haber varios ganadores)
+                
+                -PUNTAJES:
+                BLACKJACK: 2
+                VICTORIA NORMAL: 1
+                EMPATE O DERROTA: 0
+                
+                Nota: si tanto el jugador como el dealer consiguen BLACKJACK, se considera un empate (0 puntos). Si el dealer consigue 21 puntos de manera normal pero el jugador la consigue por BLACKJACK, sera el jugador quien gane.
+                """);
         obtenerEnter();
     }
 
@@ -105,7 +134,7 @@ public class VistaConsola implements IVista {
     // ------------------------- PARTE DE JUGADOR
     public void mostrarTurno(String nombre) {
         System.out.println();
-        System.out.println("-- TURNO DE " + nombre.toUpperCase() + " --");
+        System.out.print("-- TURNO DE " + nombre.toUpperCase() + " --");
     }
 
     public Decision pedirDecision() {

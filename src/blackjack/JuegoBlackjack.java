@@ -38,18 +38,14 @@ public class JuegoBlackjack extends Observable {
     }
 
     public boolean pedirCarta() {
-        boolean pedir = partida.pedirCarta();
-        notificarObservadores(Evento.CARTA_REPARTIDA);  // tanto si puede levantar como si termina el turno, igual muestro sus cartas
-
-        if (!pedir) {
-            notificarEventosDeRonda();
-        }
-
-        return pedir;
+        return partida.pedirCarta();
     }
 
     public void plantarse() {
         partida.plantarse();
+    }
+
+    public void confirmarFinTurno() {
         notificarEventosDeRonda();
     }
 
