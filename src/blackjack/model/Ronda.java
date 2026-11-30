@@ -39,12 +39,15 @@ public class Ronda {
         }
     }
 
-    public void pedirCarta() {
+    public boolean pedirCarta() {
         Jugador j = getJugadorActual();
         j.recibirCarta(mazo.repartir());
-        if (!j.puedePedir()) {   // se pasó: su turno termina solo
+
+        if (!j.puedePedir()) {   // si se paso O llego a 21
             avanzarTurno();
+            return false;
         }
+        return true;
     }
 
     public void plantarse() {
@@ -120,11 +123,6 @@ public class Ronda {
     }
 
     // --------------------------------- getters
-    public int getPuntajeDealer() {
-        return dealer.getMano().getTotal();
-    }
-    public List<Carta> getCartasDealer() {return dealer.getMano().getCartas();}
-
     public Map<Jugador, Resultado> getResultados() {
         return new LinkedHashMap<>(resultados); // retorno una copia por si las dudas
     }
@@ -137,5 +135,13 @@ public class Ronda {
         if (indJugadorActual >= jugadores.size()) return null;
         return jugadores.get(indJugadorActual);
     }
+    public Dealer getDealer() {
+        return dealer;
+    }
 
+    public int getPuntajeParticipante(Participante p) {
+        return p.getMano().getTotal();
+    }
+
+    public List<Carta> getCartasParticipante(Participante p) { return p.getMano().getCartas(); }
 }

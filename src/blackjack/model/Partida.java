@@ -4,6 +4,7 @@ import java.util.*;
 
 public class Partida {
     private final Map<Jugador, Integer> jugadoresYPuntajes = new LinkedHashMap<>();  // para guardar puntaje total de c/ jugador
+    private final Set<Jugador> jugadoresARetirar = new HashSet<>();
     private List<Jugador> ganadores = new ArrayList<>();
     private Ronda rondaActual;
     private final int cantMazos;
@@ -22,14 +23,16 @@ public class Partida {
     }
 
     public boolean agregarJugador(Jugador jugador) {
-        boolean agregado = false;
-
-        if (jugadoresYPuntajes.size() < maxJugadores) {
-            jugadoresYPuntajes.put(jugador, 0);
-            agregado = true;
+        for (Jugador j : jugadoresYPuntajes.keySet()) {
+            if (j.getNombre().equalsIgnoreCase(jugador.getNombre())) {
+                return false;
+            }
         }
 
-        return agregado;
+        if (jugadoresYPuntajes.size() >= maxJugadores) { return false; }
+
+        jugadoresYPuntajes.put(jugador, 0);
+        return true;
     }
 
     public boolean sacarJugador(Jugador jugador) { // para cuando uno quiere irse. booleano para saber si fue exitoso
@@ -40,26 +43,58 @@ public class Partida {
         if (!tieneMinJugadores()) {
             return false;
         }
-
-        while (tieneMinJugadores()) {
-            List<Jugador> listaJugadores = new ArrayList<>(jugadoresYPuntajes.keySet());
-            rondaActual = new Ronda(listaJugadores, cantMazos);
-
-            rondaActual.iniciar();
-
-            Map<Jugador, Resultado> resultados = rondaActual.getResultados();
-
-            for (Jugador j : listaJugadores) {
-                int nuevoPuntaje = jugadoresYPuntajes.get(j) + resultados.get(j).getPuntos();
-                jugadoresYPuntajes.put(j, nuevoPuntaje);
-                // preguntar si se quiere ir, meterlo a una lista y luego x cada uno hacer sacarJugador?
-            }
-        }
-
-        // finaliza partida una vez que se van tantos jugadores que se llega a menos del minimo necesario
-        rondasJugadas++;
-        ganadores = ganadoresDePartida();
+        siguienteRonda();
         return true;
+    }
+
+    public void siguienteRonda() {
+        eliminarJugadores();
+
+        rondaActual = new Ronda(new ArrayList<>(jugadoresYPuntajes.keySet()), cantMazos);
+        rondaActual.iniciar();
+        verificarFinDeRonda();  // (puede pasar que a todos les salga blackjack)
+    }
+
+    private void verificarFinDeRonda() {
+        if (rondaEstaTerminada()) {
+            rondasJugadas++;
+            actualizarPuntajes();
+        }
+    }
+
+    public void agregarJugadorAPendienteEliminar(Jugador jugador) {
+        if (jugadoresYPuntajes.containsKey(jugador)) {
+            jugadoresARetirar.add(jugador);
+        }
+    }
+
+    private void eliminarJugadores() {
+        for (Jugador j : jugadoresARetirar) {
+            jugadoresYPuntajes.remove(j);
+        }
+        jugadoresARetirar.clear();    // lo reseteo para la prox ronda
+    }
+
+    private void actualizarPuntajes() {
+        Map<Jugador, Resultado> resultadosRonda = rondaActual.getResultados();
+
+        for (Map.Entry<Jugador, Resultado> entry : resultadosRonda.entrySet()) {
+            Jugador jugador = entry.getKey();
+            Resultado resultado = entry.getValue();
+
+            int puntosGanados = calcularPuntos(resultado);
+
+            int puntajeActual = jugadoresYPuntajes.getOrDefault(jugador, 0);
+            jugadoresYPuntajes.put(jugador, puntajeActual + puntosGanados);
+        }
+    }
+
+    private int calcularPuntos(Resultado resultado) {
+        return switch (resultado) {
+            case BLACKJACK -> 2;
+            case GANA -> 1;
+            case EMPATE, PIERDE -> 0;
+        };
     }
 
     public boolean partidaEstaTerminada() {
@@ -67,6 +102,7 @@ public class Partida {
         boolean limiteAlcanzado = rondasMax > 0 && rondasJugadas >= rondasMax;
         return sinJugadores || limiteAlcanzado;
     }
+
 
     public List<Jugador> ganadoresDePartida() {
         List<Jugador> ganadores = new ArrayList<>();
@@ -88,7 +124,8 @@ public class Partida {
     }
 
     public boolean tieneMinJugadores() {
-        return jugadoresYPuntajes.size() >= minJugadores;
+        int jugadoresQueVanaSeguir = jugadoresYPuntajes.size() - jugadoresARetirar.size();
+        return jugadoresQueVanaSeguir >= minJugadores;
     }
 
     public Map<Jugador, Integer> getPuntajes() {
@@ -96,7 +133,32 @@ public class Partida {
         return puntajes;
     }
 
-    public Jugador getJugadorActual() {
-        return rondaActual.getJugadorActual();
+    public Jugador getJugadorActual() { return rondaActual.getJugadorActual(); }
+
+    // ---------- llamadas a getters de Ronda (para ingresar por fachada)
+    public boolean pedirCarta() {
+        boolean puede = rondaActual.pedirCarta();
+        verificarFinDeRonda();
+        return puede;
+    }
+
+    public void plantarse() {
+        rondaActual.plantarse();
+        verificarFinDeRonda();
+    }
+
+    public List<Carta> getCartasParticipante(Participante p) { return rondaActual.getCartasParticipante(p);
+    }
+
+    public int getPuntajeParticipante(Participante p) {
+        return rondaActual.getPuntajeParticipante(p);
+    }
+
+    public Dealer getDealerDeRonda() {return rondaActual.getDealer();}
+
+    public boolean rondaEstaTerminada() {return rondaActual.getEstadoRonda() == Estado.FINALIZADA; }
+
+    public Map<Jugador, Resultado> getResultadosRonda() {
+        return rondaActual.getResultados();
     }
 }

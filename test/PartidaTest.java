@@ -1,5 +1,5 @@
-import blackjack.model.Jugador;
 import blackjack.model.Partida;
+import blackjack.model.Jugador;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

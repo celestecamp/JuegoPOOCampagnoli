@@ -8,16 +8,16 @@ import java.util.Map;
 
 public class JuegoBlackjack implements Observable {
     private final List<Observador> observadores = new ArrayList<>();
-    private final Partida partida;
+    private Partida partida = null;
 
-    // partida infinita
-    public JuegoBlackjack(int cantMazos) {
+    public void nuevaPartida(int cantMazos) {        // partida infinita
         this.partida = new Partida(cantMazos);
+        notificarObservadores();
     }
 
-    // partida c/max rondas
-    public JuegoBlackjack(int cantMazos, int rondasMax) {
+    public void nuevaPartida(int cantMazos, int rondasMax) {    // partida c/max rondas
         this.partida = new Partida(cantMazos, rondasMax);
+        notificarObservadores();
     }
 
     public boolean agregarJugador(String nombre) {
@@ -47,17 +47,53 @@ public class JuegoBlackjack implements Observable {
         return seInicio;
     }
 
+    public boolean pedirCarta() {
+        boolean pedir = partida.pedirCarta();
+        notificarObservadores();
+        return pedir;
+    }
+
+    public void plantarse() {
+        partida.plantarse();
+        notificarObservadores();
+    }
+
+    public void agregarJugadorPendienteEliminar(Jugador jugador) {
+        partida.agregarJugadorAPendienteEliminar(jugador);
+        notificarObservadores();
+    }
+
+    public boolean rondaTerminada() {
+        if (partida.rondaEstaTerminada()) { return true; }
+        else return false;
+    }
+
+    public void siguienteRonda() {
+        partida.siguienteRonda();
+        notificarObservadores();
+    }
+
+    public boolean partidaTerminada() {
+        return partida.partidaEstaTerminada();
+    }
+
     public Map<Jugador, Integer> getPuntajes() {
         return partida.getPuntajes();
+    }
+
+    public Map<Jugador, Resultado> getResultadosRonda() {
+        return partida.getResultadosRonda();
     }
 
     public List<Jugador> ganadoresDePartida() {
         return partida.ganadoresDePartida();
     }
 
-    public Jugador getJugadorActual() {
-        return partida.getJugadorActual();
-    }
+    public List<Carta> getCartasParticipante(Participante p) { return partida.getCartasParticipante(p); }
+
+    public Jugador getJugadorActual() {return partida.getJugadorActual();}
+    public Dealer getDealer() {return partida.getDealerDeRonda(); }
+    public int getTotalActual(Participante p) { return partida.getPuntajeParticipante(p); }
 
     // ----------------- Observer
     @Override
