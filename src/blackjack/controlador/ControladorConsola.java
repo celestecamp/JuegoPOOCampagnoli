@@ -7,7 +7,6 @@ import blackjack.enums.Resultado;
 import blackjack.model.*;
 import blackjack.observer.IObservable;
 import blackjack.observer.IObservador;
-import blackjack.vista.IVista;
 import blackjack.vista.VistaConsola;
 
 import java.util.ArrayList;
@@ -56,7 +55,7 @@ public class ControladorConsola implements IObservador {
 
         String modalidad = vista.ingresarModalidad();
         int cantRondas = 0;
-        if (modalidad.charAt(0) == 't') cantRondas = vista.pedirCantRondas();
+        if (modalidad.charAt(0) == 'l') cantRondas = vista.pedirCantRondas();
         int cantMazos = vista.pedirCantidadMazos();
 
         if (cantRondas != 0) modelo.nuevaPartida(cantMazos, cantRondas);
@@ -86,6 +85,7 @@ public class ControladorConsola implements IObservador {
             jugarRonda();
 
             if (modelo.partidaTerminada()) {
+                vista.mostrarMensaje("---- PARTIDA FINALIZADA ----");
                 break;
             }
 
@@ -186,11 +186,8 @@ public class ControladorConsola implements IObservador {
 
             case CARTA_REPARTIDA:
                 Jugador j = modelo.getJugadorActual();
-                vista.mostrarManoParticipante(
-                        j.getNombre(),
-                        pasarCartasAString(modelo.getCartasParticipante(j)),
-                        modelo.getTotalActual(j)
-                );
+                vista.limpiarPantallaConLineasEnBlanco();
+                vista.mostrarManoParticipante(j.getNombre(), pasarCartasAString(modelo.getCartasParticipante(j)), modelo.getTotalActual(j));
                 break;
 
             case RONDA_FINALIZADA:
@@ -210,6 +207,12 @@ public class ControladorConsola implements IObservador {
                 break;
 
             case PARTIDA_FINALIZADA:
+                if (modelo.partidaTerminoPorJugadoresMin()) {
+                    vista.mostrarMensaje("\nLA PARTIDA HA FINALIZADO! porque quedaron menos jugadores de los necesarios.");
+                } else {
+                    vista.mostrarMensaje("\nSe han completado todas las rondas de la partida!");
+                }
+
                 mostrarGanadoresPartida();
                 break;
 

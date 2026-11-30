@@ -28,15 +28,6 @@ public class JuegoBlackjack extends Observable {
         return agregado;
     }
 
-    public boolean sacarJugador(Jugador jugador) {
-        boolean eliminado = partida.sacarJugador(jugador);
-        if (eliminado) {
-            notificarObservadores(Evento.CAMBIO_LISTA_JUGADORES);
-        }
-
-        return eliminado;
-    }
-
     public boolean iniciarPartida() {
         boolean seInicio = partida.iniciar();
         if (seInicio) {
@@ -48,11 +39,12 @@ public class JuegoBlackjack extends Observable {
 
     public boolean pedirCarta() {
         boolean pedir = partida.pedirCarta();
-        if (pedir) {
-            notificarObservadores(Evento.CARTA_REPARTIDA);
-        } else {
+        notificarObservadores(Evento.CARTA_REPARTIDA);  // tanto si puede levantar como si termina el turno, igual muestro sus cartas
+
+        if (!pedir) {
             notificarEventosDeRonda();
         }
+
         return pedir;
     }
 
@@ -82,6 +74,10 @@ public class JuegoBlackjack extends Observable {
 
     public boolean partidaTerminada() {
         return partida.partidaEstaTerminada();
+    }
+
+    public boolean partidaTerminoPorJugadoresMin() {  // asi desp puedo mostrar la razon
+        return partida.faltaMinJugadores();
     }
 
     public Map<Jugador, Integer> getPuntajes() {

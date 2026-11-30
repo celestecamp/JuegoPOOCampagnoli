@@ -106,6 +106,10 @@ public class Partida {
         return sinJugadores || limiteAlcanzado;
     }
 
+    public boolean faltaMinJugadores() {
+        return !tieneMinJugadores();
+    }
+
 
     public List<Jugador> ganadoresDePartida() {
         List<Jugador> ganadores = new ArrayList<>();

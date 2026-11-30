@@ -46,18 +46,19 @@ public class VistaConsola implements IVista {
         System.out.println();
         System.out.println("Nueva Partida");
         System.out.println("<< CONFIGURAR >>");
-        System.out.println("La juego tiene 2 modalidades: INFINITA (i), o LIMITADA POR TURNOS (t). Seleccione una modalidad.");
+        System.out.println("La partida tiene 2 modalidades: INFINITA (i), o LIMITADA POR TURNOS (l). Seleccione una modalidad.");
     }
     public String ingresarModalidad() {
         while (true) {
             System.out.print("Modalidad: ");
             String eleccion = obtenerOpcionesString();
 
-            if (eleccion.equals("i") || eleccion.equals("t")) {
-                return eleccion;
+            if (eleccion.equals("i") || eleccion.equals("l")) {
+                if (eleccion.equals("i")) return "infinita";
+                else return "limitada por turnos";
             }
 
-            System.out.println("Opcion invalida! Elegir 'i' o 't'.");
+            System.out.println("Opcion invalida! Elegir 'i' o 'l'.");
         }
     }
 
@@ -146,6 +147,7 @@ public class VistaConsola implements IVista {
     }
 
     public void mostrarResultados(Map<String, Resultado> resultados) {
+        System.out.println();
         for (Map.Entry<String, Resultado> e : resultados.entrySet()) {
             System.out.println(e.getKey() + " " + textoResultado(e.getValue()));
         }
@@ -164,15 +166,20 @@ public class VistaConsola implements IVista {
     }
 
     public void mostrarGanadoresDePartida(List<String> ganadores) {
+        System.out.println();
+
         if (ganadores.size() != 1) System.out.println("-- GANADORES DE LA PARTIDA --");
         else System.out.println("-- GANADOR DE LA PARTIDA --");
 
         for (String j : ganadores) {
             System.out.println(j);
         }
+
+        obtenerEnter();
     }
 
     public void mostrarPuntajesPartida(Map<String, Integer> puntajes) {
+        System.out.println();
         System.out.println("-- PUNTAJES TOTALES --");
         for (Map.Entry<String, Integer> j : puntajes.entrySet()) {
             System.out.println(j.getKey() + ": " + j.getValue());
@@ -191,8 +198,9 @@ public class VistaConsola implements IVista {
 
     private void obtenerEnter() {
         System.out.println();
-        System.out.print("Presiona ENTER para volver...");
+        System.out.print("Presiona ENTER para continuar...");
         sc.nextLine();
+        limpiarPantallaConLineasEnBlanco();
     }
 
     private int leerEntero(String texto, int min) {
