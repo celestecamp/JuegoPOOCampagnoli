@@ -1,5 +1,8 @@
 package blackjack.model;
 
+import blackjack.enums.Estado;
+import blackjack.enums.Resultado;
+
 import java.util.*;
 
 public class Partida {

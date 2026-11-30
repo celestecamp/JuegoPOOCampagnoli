@@ -1,4 +1,7 @@
 package blackjack.model;
+import blackjack.enums.Estado;
+import blackjack.enums.Resultado;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

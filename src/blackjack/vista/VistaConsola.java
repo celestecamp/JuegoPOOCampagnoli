@@ -1,12 +1,21 @@
 package blackjack.vista;
-import blackjack.model.Decision;
-import blackjack.model.Resultado;
+import blackjack.controlador.ControladorConsola;
+import blackjack.enums.Decision;
+import blackjack.enums.Resultado;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
-public class VistaConsola {
-    private Scanner sc = new Scanner(System.in);
+public class VistaConsola implements IVista {
+    private final ControladorConsola controlador;
+    private final Scanner sc;
+
+    public VistaConsola(ControladorConsola controlador) {
+        // programación defensiva
+        this.controlador = controlador;
+        this.sc = new Scanner(System.in);
+        this.controlador.setVista(this);
+    }
 
     public void mostrarMenu() {
         System.out.println("<< BLACKJACK >>");

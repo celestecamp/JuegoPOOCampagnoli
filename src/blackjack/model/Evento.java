@@ -1,5 +1,0 @@
-package blackjack.model;
-
-public enum Evento {
-    NUEVA_RONDA, CARTA_REPARTIDA, CAMBIO_TURNO, RONDA_FINALIZADA, PARTIDA_FINALIZADA
-}

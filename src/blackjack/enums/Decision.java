@@ -1,4 +1,4 @@
-package blackjack.model;
+package blackjack.enums;
 
 public enum Decision {
     PLANTARSE, PEDIR;

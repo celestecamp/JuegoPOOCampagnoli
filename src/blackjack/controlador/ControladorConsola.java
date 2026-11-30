@@ -1,8 +1,13 @@
 package blackjack.controlador;
 
 import blackjack.JuegoBlackjack;
+import blackjack.enums.Decision;
+import blackjack.enums.Evento;
+import blackjack.enums.Resultado;
 import blackjack.model.*;
-import blackjack.observer.Observador;
+import blackjack.observer.IObservable;
+import blackjack.observer.IObservador;
+import blackjack.vista.IVista;
 import blackjack.vista.VistaConsola;
 
 import java.util.ArrayList;
@@ -10,14 +15,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class ControladorConsola implements Observador {
+public class ControladorConsola implements IObservador {
     private JuegoBlackjack modelo;
     private VistaConsola vista;
 
-    public ControladorConsola(JuegoBlackjack modelo, VistaConsola vista) {
+    public ControladorConsola(JuegoBlackjack modelo) {
         this.modelo = modelo;
-        this.vista = vista;
         this.modelo.agregarObservador(this);
+    }
+
+    public void setVista(VistaConsola vista) {
+        this.vista = vista;
     }
 
     public void iniciar() { // se ejecuta cuando se entra al juego
@@ -59,7 +67,6 @@ public class ControladorConsola implements Observador {
         for (int i = 0; i < cantJugadores; i++) {
             while (!modelo.agregarJugador(vista.pedirNombre(i + 1, cantJugadores))) {
                 vista.mostrarMensaje("Ese jugador ya existe. Elija otro nombre.");
-                modelo.agregarJugador(vista.pedirNombre(i + 1, cantJugadores));
             }
         }
 
@@ -82,76 +89,29 @@ public class ControladorConsola implements Observador {
                 break;
             }
 
+            vista.mostrarMensaje("Comenzando siguiente ronda...");
             modelo.siguienteRonda();
         }
-
-        List<String> nombresGanadores = new ArrayList<>();  //porque no le puedo pasar los Jugadores directo a vista. no deberia conocer la clase Jugador
-        for (Jugador j : modelo.ganadoresDePartida()) {
-            nombresGanadores.add(j.getNombre());
-        }
-        vista.mostrarGanadoresDePartida(nombresGanadores);
     }
 
     private void jugarRonda() {
-        vista.limpiarPantallaConLineasEnBlanco();
-
         while (!modelo.rondaTerminada()) {
             Jugador j = modelo.getJugadorActual();
-            String nombre = j.getNombre();
-
-            vista.mostrarTurno(nombre);
-            vista.mostrarManoParticipante(nombre, pasarCartasAString(modelo.getCartasParticipante(j)), modelo.getTotalActual(j));
-            vista.mostrarManoParticipante(nombre, pasarCartasAString(modelo.getCartasParticipante(j)), modelo.getTotalActual(j));
-
             Decision d = vista.pedirDecision();
             boolean turnoContinua = false;
 
             if (d == Decision.PEDIR) {
                 turnoContinua = modelo.pedirCarta();
-                if (!turnoContinua) {
-                    vista.mostrarManoParticipante(nombre, pasarCartasAString(modelo.getCartasParticipante(j)), modelo.getTotalActual(j));
-                }
             } else {
-                vista.mostrarMensaje("Te has PLANTADO.");
+                vista.mostrarSePlantaParticipante(j.getNombre(), modelo.getTotalActual(j));
                 modelo.plantarse();
             }
-            
+
             if (!turnoContinua && vista.preguntarSacarJugador()) {
                 modelo.agregarJugadorPendienteEliminar(j);
                 vista.mostrarMensaje("Saldras al finalizar la ronda.");
             }
         }
-
-        vista.mostrarTurno("Dealer");
-        vista.mostrarManoParticipante("Dealer", pasarCartasAString(modelo.getCartasParticipante(modelo.getDealer())), modelo.getTotalActual(modelo.getDealer()));
-
-
-        vista.mostrarMensaje("Ronda finalizada!");
-
-        // MOSTRAR RESULTADOS DE RONDA ("x ha ganado", etc)
-        //transformo para poder pasarlo a la vista y no pasarle el objeto jugador
-        Map<Jugador, Resultado> resultadosPorJugador = modelo.getResultadosRonda();
-        Map<String, Resultado> resultadosPorString = new LinkedHashMap<>();
-        for (Map.Entry<Jugador, Resultado> entry : resultadosPorJugador.entrySet()) {
-            Jugador jugador = entry.getKey();
-            Resultado res = entry.getValue();
-
-            resultadosPorString.put(jugador.getNombre(), res);
-        }
-        vista.mostrarResultados(resultadosPorString);
-
-        // MOSTRAR PUNTAJES DE PARTIDA HASTA AHORA
-        Map<Jugador, Integer> puntajesPorJugador = modelo.getPuntajes();
-        Map<String, Integer> puntajesPorNombreString = new LinkedHashMap<>();
-        for (Map.Entry<Jugador, Integer> entry : puntajesPorJugador.entrySet()) {
-            Jugador jugador = entry.getKey();
-            int puntos = entry.getValue();
-
-            puntajesPorNombreString.put(jugador.getNombre(), puntos);
-        }
-        vista.mostrarPuntajesPartida(puntajesPorNombreString);
-
-        vista.mostrarMensaje("Comenzando siguiente ronda...");
     }
 
     private void irAReglas() {
@@ -162,6 +122,29 @@ public class ControladorConsola implements Observador {
         vista.mostrarMensaje("Hasta pronto!");
     }
 
+    // ----- metodos para convertir parametros etc
+    private void mostrarResultadosYPuntajesRonda() {
+        Map<String, Resultado> resultadosPorString = new LinkedHashMap<>();
+        for (Map.Entry<Jugador, Resultado> entry : modelo.getResultadosRonda().entrySet()) {
+            resultadosPorString.put(entry.getKey().getNombre(), entry.getValue());
+        }
+        vista.mostrarResultados(resultadosPorString);
+
+        Map<String, Integer> puntajesPorString = new LinkedHashMap<>();
+        for (Map.Entry<Jugador, Integer> entry : modelo.getPuntajes().entrySet()) {
+            puntajesPorString.put(entry.getKey().getNombre(), entry.getValue());
+        }
+        vista.mostrarPuntajesPartida(puntajesPorString);
+    }
+
+    private void mostrarGanadoresPartida() {
+        List<String> nombresGanadores = new ArrayList<>();
+        for (Jugador j : modelo.ganadoresDePartida()) {
+            nombresGanadores.add(j.getNombre());
+        }
+        vista.mostrarGanadoresDePartida(nombresGanadores);
+    }
+
     private List<String> pasarCartasAString(List<Carta> cartas) {
         List<String> cartasString = new ArrayList<>();
         for (Carta c : cartas) {
@@ -170,7 +153,7 @@ public class ControladorConsola implements Observador {
         return cartasString;
     }
 
-    private String pasarUnaCartaAString (Carta carta) {
+    private String pasarUnaCartaAString(Carta carta) {
         return switch (carta.getValor()) {
             case AS -> "A";
             case J  -> "J";
@@ -180,8 +163,58 @@ public class ControladorConsola implements Observador {
         };
     }
 
+    // ------------ observer
     @Override
-    public void actualizar() {
+    public void actualizar(IObservable observable, Object e) {
+        Evento evento = (Evento) e;
 
+        switch (evento) {
+            case CAMBIO_TURNO:
+                Jugador actual = modelo.getJugadorActual();
+                vista.mostrarTurno(actual.getNombre());
+                vista.mostrarManoParticipante(
+                        "Dealer",
+                        pasarCartasAString(modelo.getCartasParticipante(modelo.getDealer())),
+                        modelo.getTotalActual(modelo.getDealer())
+                );
+                vista.mostrarManoParticipante(
+                        actual.getNombre(),
+                        pasarCartasAString(modelo.getCartasParticipante(actual)),
+                        modelo.getTotalActual(actual)
+                );
+                break;
+
+            case CARTA_REPARTIDA:
+                Jugador j = modelo.getJugadorActual();
+                vista.mostrarManoParticipante(
+                        j.getNombre(),
+                        pasarCartasAString(modelo.getCartasParticipante(j)),
+                        modelo.getTotalActual(j)
+                );
+                break;
+
+            case RONDA_FINALIZADA:
+                Map<String, Integer> totalesRonda = new LinkedHashMap<>();
+                for (Jugador jugador : modelo.getResultadosRonda().keySet()) {
+                    totalesRonda.put(jugador.getNombre(), modelo.getTotalActual(jugador));
+                }
+                vista.mostrarInicioTurnoDealer(totalesRonda);
+
+                vista.mostrarManoParticipante(
+                        "Dealer",
+                        pasarCartasAString(modelo.getCartasParticipante(modelo.getDealer())),
+                        modelo.getTotalActual(modelo.getDealer())
+                );
+                vista.mostrarMensaje("Ronda finalizada!");
+                mostrarResultadosYPuntajesRonda();
+                break;
+
+            case PARTIDA_FINALIZADA:
+                mostrarGanadoresPartida();
+                break;
+
+            default:
+                break;
+        }
     }
 }

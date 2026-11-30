@@ -1,5 +1,8 @@
 package blackjack.model;
 
+import blackjack.enums.Palo;
+import blackjack.enums.Valor;
+
 public class Carta {
     private final Palo palo;
     private final Valor valor;

@@ -1,5 +1,8 @@
 package blackjack.model;
 
+import blackjack.enums.Palo;
+import blackjack.enums.Valor;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

@@ -1,7 +1,7 @@
 import blackjack.model.Carta;
 import blackjack.model.Mano;
-import blackjack.model.Palo;
-import blackjack.model.Valor;
+import blackjack.enums.Palo;
+import blackjack.enums.Valor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

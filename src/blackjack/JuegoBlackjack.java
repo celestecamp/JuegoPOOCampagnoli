@@ -1,29 +1,28 @@
 package blackjack;
+import blackjack.enums.Evento;
+import blackjack.enums.Resultado;
 import blackjack.observer.*;
 import blackjack.model.*;
-
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class JuegoBlackjack implements Observable {
-    private final List<Observador> observadores = new ArrayList<>();
+public class JuegoBlackjack extends Observable {
     private Partida partida = null;
 
     public void nuevaPartida(int cantMazos) {        // partida infinita
         this.partida = new Partida(cantMazos);
-        notificarObservadores();
+        notificarObservadores(Evento.NUEVA_PARTIDA);
     }
 
     public void nuevaPartida(int cantMazos, int rondasMax) {    // partida c/max rondas
         this.partida = new Partida(cantMazos, rondasMax);
-        notificarObservadores();
+        notificarObservadores(Evento.NUEVA_PARTIDA);
     }
 
     public boolean agregarJugador(String nombre) {
         boolean agregado = partida.agregarJugador(new Jugador(nombre));
         if (agregado) {
-            notificarObservadores();
+            notificarObservadores(Evento.CAMBIO_LISTA_JUGADORES);
         }
 
         return agregado;
@@ -32,7 +31,7 @@ public class JuegoBlackjack implements Observable {
     public boolean sacarJugador(Jugador jugador) {
         boolean eliminado = partida.sacarJugador(jugador);
         if (eliminado) {
-            notificarObservadores();
+            notificarObservadores(Evento.CAMBIO_LISTA_JUGADORES);
         }
 
         return eliminado;
@@ -41,7 +40,7 @@ public class JuegoBlackjack implements Observable {
     public boolean iniciarPartida() {
         boolean seInicio = partida.iniciar();
         if (seInicio) {
-            notificarObservadores();
+            notificarEventosDeRonda();  // (porque puede pasar tmb que termine directo si todos tienen blackjack)
         }
 
         return seInicio;
@@ -49,28 +48,36 @@ public class JuegoBlackjack implements Observable {
 
     public boolean pedirCarta() {
         boolean pedir = partida.pedirCarta();
-        notificarObservadores();
+        if (pedir) {
+            notificarObservadores(Evento.CARTA_REPARTIDA);
+        } else {
+            notificarEventosDeRonda();
+        }
         return pedir;
     }
 
     public void plantarse() {
         partida.plantarse();
-        notificarObservadores();
+        notificarEventosDeRonda();
     }
 
     public void agregarJugadorPendienteEliminar(Jugador jugador) {
         partida.agregarJugadorAPendienteEliminar(jugador);
-        notificarObservadores();
+
+        if (partida.rondaEstaTerminada() && partida.partidaEstaTerminada()) {
+            notificarObservadores(Evento.PARTIDA_FINALIZADA);
+        }
     }
 
     public boolean rondaTerminada() {
-        if (partida.rondaEstaTerminada()) { return true; }
-        else return false;
+        if (partida.rondaEstaTerminada()) {
+            return true;
+        } else return false;
     }
 
     public void siguienteRonda() {
         partida.siguienteRonda();
-        notificarObservadores();
+        notificarEventosDeRonda();
     }
 
     public boolean partidaTerminada() {
@@ -89,29 +96,31 @@ public class JuegoBlackjack implements Observable {
         return partida.ganadoresDePartida();
     }
 
-    public List<Carta> getCartasParticipante(Participante p) { return partida.getCartasParticipante(p); }
-
-    public Jugador getJugadorActual() {return partida.getJugadorActual();}
-    public Dealer getDealer() {return partida.getDealerDeRonda(); }
-    public int getTotalActual(Participante p) { return partida.getPuntajeParticipante(p); }
-
-    // ----------------- Observer
-    @Override
-    public void agregarObservador(Observador observador) {
-        if (!observadores.contains(observador)) {
-            observadores.add(observador);
-        }
-    } // dado el observador agregarlo a una lista de observadores que tiene esta clase observada
-
-    @Override
-    public void quitarObservador(Observador observador) {
-        observadores.remove(observador);
+    public List<Carta> getCartasParticipante(Participante p) {
+        return partida.getCartasParticipante(p);
     }
 
-    @Override
-    public void notificarObservadores() {
-        for (Observador observador : observadores) {
-            observador.actualizar();
+    public Jugador getJugadorActual() {
+        return partida.getJugadorActual();
+    }
+
+    public Dealer getDealer() {
+        return partida.getDealerDeRonda();
+    }
+
+    public int getTotalActual(Participante p) {
+        return partida.getPuntajeParticipante(p);
+    }
+
+    //---------------- observer
+    private void notificarEventosDeRonda() {
+        if (partida.rondaEstaTerminada()) {
+            notificarObservadores(Evento.RONDA_FINALIZADA);
+            if (partida.partidaEstaTerminada()) {
+                notificarObservadores(Evento.PARTIDA_FINALIZADA);
+            }
+        } else {
+            notificarObservadores(Evento.CAMBIO_TURNO);
         }
     }
 }
