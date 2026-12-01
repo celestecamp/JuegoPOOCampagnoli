@@ -16,6 +16,23 @@ public class Mano {
         cartasEnMano.clear();
     }
 
+    public boolean sePasoDe21() {
+        return getTotal() > 21;
+    }
+
+    public boolean tieneBlackjack() {
+        return (cartasEnMano.size() == 2) && (getTotal() == 21);
+    }
+
+    public boolean leGanaA(Mano otra) { // para comparar jugador con el dealer desp
+        if (sePasoDe21()) return false;
+        if (otra.sePasoDe21()) return true;
+
+        if (tieneBlackjack() != otra.tieneBlackjack()) return tieneBlackjack();
+
+        return getTotal() > otra.getTotal();
+    }
+
     public int getTotal () {
         int puntuacion = 0, ases = 0;
 
@@ -37,22 +54,5 @@ public class Mano {
 
     public List<Carta> getCartas() {
         return new ArrayList<>(cartasEnMano);
-    }
-
-    public boolean sePasoDe21() {
-        return getTotal() > 21;
-    }
-
-    public boolean tieneBlackjack() {
-        return (cartasEnMano.size() == 2) && (getTotal() == 21);
-    }
-
-    public boolean leGanaA(Mano otra) { // para comparar con el dealer desp
-        if (sePasoDe21()) return false;
-        if (otra.sePasoDe21()) return true;
-
-        if (tieneBlackjack() != otra.tieneBlackjack()) return tieneBlackjack();
-
-        return getTotal() > otra.getTotal();
     }
 }

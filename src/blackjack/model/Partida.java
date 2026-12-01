@@ -38,10 +38,6 @@ public class Partida {
         return true;
     }
 
-    public boolean sacarJugador(Jugador jugador) { // para cuando uno quiere irse. booleano para saber si fue exitoso
-        return jugadoresYPuntajes.remove(jugador) != null;
-    }
-
     public boolean iniciar() {
         if (!tieneMinJugadores()) {
             return false;
@@ -58,16 +54,16 @@ public class Partida {
         verificarFinDeRonda();  // (puede pasar que a todos les salga blackjack)
     }
 
+    public void agregarJugadorAPendienteEliminar(Jugador jugador) {
+        if (jugadoresYPuntajes.containsKey(jugador)) {
+            jugadoresARetirar.add(jugador);
+        }
+    }
+
     private void verificarFinDeRonda() {
         if (rondaEstaTerminada()) {
             rondasJugadas++;
             actualizarPuntajes();
-        }
-    }
-
-    public void agregarJugadorAPendienteEliminar(Jugador jugador) {
-        if (jugadoresYPuntajes.containsKey(jugador)) {
-            jugadoresARetirar.add(jugador);
         }
     }
 
@@ -130,7 +126,7 @@ public class Partida {
         return ganadores;
     }
 
-    public boolean tieneMinJugadores() {
+    private boolean tieneMinJugadores() {
         int jugadoresQueVanaSeguir = jugadoresYPuntajes.size() - jugadoresARetirar.size();
         return jugadoresQueVanaSeguir >= minJugadores;
     }

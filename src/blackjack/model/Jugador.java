@@ -1,7 +1,6 @@
 package blackjack.model;
 
 public class Jugador extends Participante {
-
     public Jugador (String nombre) {
         super(nombre);
     }

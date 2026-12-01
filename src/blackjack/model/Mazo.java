@@ -11,7 +11,7 @@ public class Mazo {
     private final List<Carta> cartas = new ArrayList<>();
     private final int cantBarajas;
 
-    public Mazo (int cantBarajas) { // Instrucciones: '1 o MAS barajas inglesas de 52 cartas'
+    public Mazo (int cantBarajas) { // instrucciones: '1 o MAS barajas inglesas de 52 cartas'
         this.cantBarajas = cantBarajas;
         armar();
         barajar();
@@ -24,9 +24,9 @@ public class Mazo {
     private void armar() {
         cartas.clear();
 
-        for (int i = 0; i < cantBarajas; i++) { // En cada baraja
-            for (Palo p : Palo.values()) {  // De cada palo
-                for (Valor v : Valor.values()) {    // Agregar una de todos los valores
+        for (int i = 0; i < cantBarajas; i++) { // en c/baraja
+            for (Palo p : Palo.values()) {  // de c/palo
+                for (Valor v : Valor.values()) {    // agregar una de todos los valores
                     cartas.add(new Carta(p, v));
                 }
             }
@@ -34,15 +34,15 @@ public class Mazo {
     }
 
     public void barajar() {
-        Collections.shuffle(cartas);    // Mezclar la lista
+        Collections.shuffle(cartas);    // mezclar la lista de cartas
     }
 
     public Carta repartir() {
-        if (cartas.isEmpty()) { // Si se acabo el mazo mientras se reparte, arranca uno nuevo
+        if (cartas.isEmpty()) { // si se acabo el mazo mientras se reparte, arranca uno nuevo
             armar();
             barajar();
         }
 
-        return cartas.remove(cartas.size() - 1); // Saca la de arriba
+        return cartas.remove(cartas.size() - 1); // saca la de arriba
     }
 }
