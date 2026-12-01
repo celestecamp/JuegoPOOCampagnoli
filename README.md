@@ -30,4 +30,4 @@ En este caso, la clase JuegoBlackjack hereda de una clase abstracta Observable y
 ![Diagrama Final](docsExtra/BlackjackCompleto.jpg)
 
 ## Presentación del trabajo
-[Ver presentacion](docsExtra/blackjack.pptx)
+[Ver presentacion](docsExtra/Blackjack_Presentacion.pdf)
